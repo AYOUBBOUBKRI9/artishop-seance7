@@ -15,35 +15,47 @@ function verifierQuantite(quantite, stock) {
   }
 }
 
-// Somme des lignes du panier : [{ price, quantity }, ...]
+// Somme des lignes du panier
 function sousTotal(lignes) {
   return lignes.reduce((somme, ligne) => somme + ligne.price * ligne.quantity, 0);
 }
 
-// Applique les codes promo saisis par le client.
+// Applique les codes promo sans doublons
 function appliquerPromos(montant, codes = []) {
-  const uniques = [...new Set(codes)];
-  return uniques.reduce((m, code) => {
+  const codesUniques = [...new Set(codes)];
+
+  return codesUniques.reduce((montantCourant, code) => {
     if (!(code in PROMOS)) {
       throw new Error(`Code promo inconnu : ${code}`);
     }
-    return m * (1 - PROMOS[code]);
+
+    const tauxRemise = PROMOS[code];
+    return montantCourant * (1 - tauxRemise);
   }, montant);
 }
 
 // Frais de livraison selon la ville, offerts à partir du seuil
 function fraisLivraison(montant, ville) {
   const frais = fraisParVille[ville];
+
   if (frais === undefined) {
     throw new Error("Ville non desservie");
   }
+
   return montant >= 1000 ? 0 : frais;
 }
 
 // Total à payer : sous-total, moins les remises, plus la livraison
 function calculerTotal(lignes, { codes = [], ville } = {}) {
   const apresRemise = appliquerPromos(sousTotal(lignes), codes);
+
   return Math.round((apresRemise + fraisLivraison(apresRemise, ville)) * 100) / 100;
 }
 
-module.exports = { verifierQuantite, sousTotal, appliquerPromos, fraisLivraison, calculerTotal };
+module.exports = {
+  verifierQuantite,
+  sousTotal,
+  appliquerPromos,
+  fraisLivraison,
+  calculerTotal
+};
