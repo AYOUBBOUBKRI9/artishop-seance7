@@ -64,3 +64,13 @@ describe("Panier - Tests unitaires", () => {
         })).to.equal(1000);
     });
 });
+it("RAMADAN20 ne doit être appliqué qu'une seule fois", () => {
+    const lignes = [{ price: 250, quantity: 2 }];
+
+    const total = calculerTotal(lignes, {
+        ville: "Rabat",
+        codes: ["RAMADAN20", "RAMADAN20"]
+    });
+
+    expect(total).to.equal(435);
+});
